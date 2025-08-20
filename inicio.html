@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión Multi-Obras - Presupuestos de Arquitectura</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #17a2b8;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 6px 6px 0 0;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .obra-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .obra-selector select, .obra-selector button {
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        
+        .obra-selector button {
+            background-color: var(--info);
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .client-info {
+            background-color: white;
+            padding: 12px;
+            color: var(--dark);
+            border-radius: 4px;
+            margin-top: 8px;
+            font-size: 13px;
+        }
+        
+        .tabs {
+            display: flex;
+            background-color: var(--light);
+            border-radius: 4px 4px 0 0;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+        
+        .tab {
+            padding: 10px 16px;
+            cursor: pointer;
+            background-color: #d6dbdf;
+            transition: all 0.3s ease;
+            font-size: 13px;
+        }
+        
+        .tab.active {
+            background-color: white;
+            font-weight: bold;
+            border-bottom: 2px solid var(--secondary);
+        }
+        
+        .tab-content {
+            display: none;
+            background-color: white;
+            padding: 15px;
+            border-radius: 0 0 6px 6px;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 13px;
+        }
+        
+        th, td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: var(--light);
+            font-weight: bold;
+        }
+        
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .input-group {
+            margin-bottom: 12px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            color: var(--dark);
+            font-size: 13px;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        
+        button {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background-color 0.3s ease;
+        }
+        
+        button:hover {
+            background-color: var(--primary);
+        }
+        
+        .summary {
+            background-color: var(--light);
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .total {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .notes {
+            margin-top: 15px;
+            padding: 12px;
+            background-color: #f9f9f9;
+            border-left: 3px solid var(--secondary);
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary);
+        }
+        
+        .btn-secondary {
+            background-color: var(--dark);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+        }
+        
+        .btn-info {
+            background-color: var(--info);
+        }
+        
+        .section-title {
+            margin: 15px 0 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--secondary);
+            color: var(--primary);
+            font-size: 16px;
+        }
+        
+        .item-group {
+            background-color: #f0f0f0;
+            font-weight: bold;
+        }
+        
+        .subtotal-row {
+            font-weight: bold;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .close {
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        .obras-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .obra-card {
+            background-color: white;
+            border-radius: 6px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .obra-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .obra-card h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .obra-card p {
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+        
+        /* Estilos para impresión */
+        @media print {
+            body, .container, header, .tab-content, table, th, td, .summary, .notes {
+                font-size: 11px !important;
+            }
+            
+            .container {
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 5px !important;
+            }
+            
+            header {
+                padding: 8px !important;
+            }
+            
+            .client-info {
+                padding: 6px !important;
+                margin-top: 5px !important;
+            }
+            
+            .tab-content {
+                padding: 5px !important;
+                box-shadow: none !important;
+            }
+            
+            table {
+                margin: 8px 0 !important;
+            }
+            
+            th, td {
+                padding: 5px 6px !important;
+            }
+            
+            .section-title {
+                margin: 10px 0 8px !important;
+                font-size: 14px !important;
+            }
+            
+            .summary {
+                padding: 8px !important;
+                margin-top: 10px !important;
+            }
+            
+            .notes {
+                padding: 8px !important;
+                margin-top: 10px !important;
+            }
+            
+            /* Ocultar elementos no necesarios en impresión */
+            button, .tabs, #gastos-tab, #nuevo-item-tab, #obras-tab, .action-buttons, 
+            .obra-selector, td:last-child, .modal {
+                display: none !important;
+            }
+            
+            /* Mostrar solo el contenido de presupuesto */
+            #presupuesto-tab {
+                display: block !important;
+            }
+            
+            /* Ajustar ancho de columnas para impresión */
+            th:nth-child(1), td:nth-child(1) { width: 8%; }
+            th:nth-child(2), td:nth-child(2) { width: 45%; }
+            th:nth-child(3), td:nth-child(3) { width: 8%; }
+            th:nth-child(4), td:nth-child(4) { width: 10%; }
+            th:nth-child(5), td:nth-child(5) { width: 12%; }
+            th:nth-child(6), td:nth-child(6) { width: 17%; }
+            
+            /* Evitar saltos de página dentro de grupos de items */
+            .item-group, .subtotal-row {
+                page-break-inside: avoid;
+            }
+            
+            /* Ajustar colores para impresión */
+            body {
+                background-color: white !important;
+                color: black !important;
+            }
+            
+            header {
+                background: #2c3e50 !important;
+                -webkit-print-color-adjust: exact;
+                color-adjust: exact;
+            }
+            
+            .item-group {
+                background-color: #f0f0f0 !important;
+                -webkit-print-color-adjust: exact;
+                color-adjust: exact;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .obras-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <h1><i class="fas fa-hard-hat"></i> Gestión Multi-Obras</h1>
+                </div>
+                <div class="date">
+                    <p id="current-date">Buenos Aires, 30 de julio de 2025</p>
+                </div>
+            </div>
+            
+            <div class="obra-selector">
+                <span><strong>Obra activa:</strong></span>
+                <select id="obra-select">
+                    <option value="">Seleccionar obra...</option>
+                </select>
+                <button onclick="mostrarModalNuevaObra()"><i class="fas fa-plus"></i> Nueva Obra</button>
+                <button onclick="mostrarModalGestionObras()" class="btn-info"><i class="fas fa-list"></i> Gestionar Obras</button>
+            </div>
+            
+            <div class="client-info" id="info-obra">
+                <p>Seleccione una obra para ver los detalles</p>
+            </div>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab(0)">Presupuesto</div>
+            <div class="tab" onclick="switchTab(1)">Gestión de Gastos</div>
+            <div class="tab" onclick="switchTab(2)">Nuevo Item</div>
+            <div class="tab" onclick="switchTab(3)">Todas las Obras</div>
+        </div>
+        
+        <div class="tab-content active" id="presupuesto-tab">
+            <h2 class="section-title">Detalle del Presupuesto - <span id="nombre-obra-activa">Seleccione una obra</span></h2>
+            <table id="presupuesto-table">
+                <thead>
+                    <tr>
+                        <th>Ítem</th>
+                        <th>Designación</th>
+                        <th>Unid</th>
+                        <th>Cantidad</th>
+                        <th>P.U.T</th>
+                        <th>P.TOTAL</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="items-body">
+                    <tr>
+                        <td colspan="7" style="text-align: center;">Seleccione una obra para ver los items</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="summary">
+                <div class="summary-item">
+                    <span>Total neto mano de obra:</span>
+                    <span id="total-mano-obra">0</span>
+                </div>
+                <div class="summary-item">
+                    <span>BASE CAC JUNIO 2025 Mano de obra:</span>
+                    <span>13443.5</span>
+                </div>
+                <div class="summary-item">
+                    <span>Anticipo 40%:</span>
+                    <span id="anticipo">0</span>
+                </div>
+                <div class="summary-item total">
+                    <span>SALDO A COBRAR:</span>
+                    <span id="saldo-cobrar">0</span>
+                </div>
+            </div>
+            
+            <div class="notes">
+                <h3>Notas:</h3>
+                <p>Por medio de la presente, elevamos a usted el presupuesto por la obra en referencia.</p>
+                <p>El mismo incluye la mano de obra y equipos necesarios para la ejecución de la misma. Incluye andamios.</p>
+                <p>TIEMPO ESTIMADO DE OBRA - 10 días.</p>
+                <p>Incluye maderas y fenolicos para protecciones.</p>
+                <p>Los valores no incluyen impuesto alguno.</p>
+                <p>No incluye materiales, revestimientos ni pinturas.</p>
+                <p>El personal cuenta con seguros de accidentes personales.</p>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn-secondary" onclick="imprimirPresupuesto()"><i class="fas fa-print"></i> Imprimir</button>
+                <button class="btn-success" onclick="guardarPresupuesto()"><i class="fas fa-save"></i> Guardar</button>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="gastos-tab">
+            <h2 class="section-title">Gestión de Gastos y Cuentas - <span id="nombre-obra-gastos">Seleccione una obra</span></h2>
+            
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 280px;">
+                    <h3>Registro de Gastos</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Razón</th>
+                                <th>Ingreso</th>
+                                <th>Gasto</th>
+                                <th>Saldo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="4" style="text-align: center;">Seleccione una obra para ver los gastos</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div style="flex: 1; min-width: 280px;">
+                    <h3>Detalle de Cuentas</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Razón</th>
+                                <th>Ingreso</th>
+                                <th>Gasto</th>
+                                <th>Saldo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="4" style="text-align: center;">Seleccione una obra para ver las cuentas</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="summary" style="margin-top: 15px;">
+                <div class="summary-item">
+                    <span>Presupuesto original:</span>
+                    <span id="presupuesto-original">0</span>
+                </div>
+                <div class="summary-item">
+                    <span>Anticipo:</span>
+                    <span id="gasto-anticipo">0</span>
+                </div>
+                <div class="summary-item">
+                    <span>Saldo a favor caja chica:</span>
+                    <span id="saldo-caja">0</span>
+                </div>
+                <div class="summary-item total">
+                    <span>Saldo a cobrar:</span>
+                    <span id="saldo-final">0</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="nuevo-item-tab">
+            <h2 class="section-title">Agregar Nuevo Item - <span id="nombre-obra-item">Seleccione una obra</span></h2>
+            
+            <form id="nuevo-item-form">
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 280px;">
+                        <div class="input-group">
+                            <label for="item-category">Categoría</label>
+                            <select id="item-category">
+                                <option value="0">VARIOS</option>
+                                <option value="1">ESTRUCTURAS DE TRABAJO Y PROTECCIONES</option>
+                                <option value="2">REPARACIONES Y TRATAMIENTOS</option>
+                                <option value="3">REVESTIMIENTOS Y TERMINACIONES</option>
+                                <option value="4">OTROS</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="item-code">Código de Item (automático)</label>
+                            <input type="text" id="item-code" readonly>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="item-desc">Designación</label>
+                            <textarea id="item-desc" rows="3" placeholder="Descripción del trabajo..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div style="flex: 1; min-width: 280px;">
+                        <div class="input-group">
+                            <label for="item-unit">Unidad</label>
+                            <select id="item-unit">
+                                <option value="unid">Unidad (unid)</option>
+                                <option value="GL">Global (GL)</option>
+                                <option value="DIAS">Días (DIAS)</option>
+                                <option value="m2">Metro cuadrado (m2)</option>
+                                <option value="ml">Metro lineal (ml)</option>
+                                <option value="HH">Hora Hombre (HH)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="item-qty">Cantidad</label>
+                            <input type="number" id="item-qty" min="0" step="0.01">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="item-price">Precio Unitario</label>
+                            <input type="number" id="item-price" min="0" step="0.01">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="item-total">Total</label>
+                            <input type="text" id="item-total" readonly>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button type="button" class="btn-secondary" onclick="limpiarFormulario()">Cancelar</button>
+                    <button type="submit" class="btn-success">Agregar Item</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="tab-content" id="obras-tab">
+            <h2 class="section-title">Todas las Obras</h2>
+            
+            <div class="action-buttons">
+                <button class="btn-info" onclick="mostrarModalNuevaObra()"><i class="fas fa-plus"></i> Nueva Obra</button>
+            </div>
+            
+            <div class="obras-grid" id="obras-grid">
+                <!-- Las obras se cargarán dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para nueva obra -->
+    <div class="modal" id="modal-nueva-obra">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Nueva Obra</h3>
+                <span class="close" onclick="cerrarModal('modal-nueva-obra')">&times;</span>
+            </div>
+            <form id="form-nueva-obra">
+                <div class="input-group">
+                    <label for="obra-nombre">Nombre de la Obra *</label>
+                    <input type="text" id="obra-nombre" required>
+                </div>
+                <div class="input-group">
+                    <label for="obra-cliente">Cliente *</label>
+                    <input type="text" id="obra-cliente" required>
+                </div>
+                <div class="input-group">
+                    <label for="obra-direccion">Dirección *</label>
+                    <input type="text" id="obra-direccion" required>
+                </div>
+                <div class="input-group">
+                    <label for="obra-descripcion">Descripción</label>
+                    <textarea id="obra-descripcion" rows="3"></textarea>
+                </div>
+                <div class="input-group">
+                    <label for="obra-presupuesto">Presupuesto Total</label>
+                    <input type="number" id="obra-presupuesto" min="0" step="0.01">
+                </div>
+                <div class="action-buttons">
+                    <button type="button" class="btn-secondary" onclick="cerrarModal('modal-nueva-obra')">Cancelar</button>
+                    <button type="submit" class="btn-success">Crear Obra</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para gestión de obras -->
+    <div class="modal" id="modal-gestion-obras">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Gestión de Obras</h3>
+                <span class="close" onclick="cerrarModal('modal-gestion-obras')">&times;</span>
+            </div>
+            <div style="max-height: 400px; overflow-y: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Cliente</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-obras">
+                        <!-- Las obras se cargarán dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="action-buttons" style="margin-top: 15px;">
+                <button class="btn-info" onclick="cerrarModal('modal-gestion-obras'); mostrarModalNuevaObra()">Nueva Obra</button>
+                <button class="btn-secondary" onclick="cerrarModal('modal-gestion-obras')">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Base de datos simulada para múltiples obras
+        let obrasDB = {
+            obras: [],
+            obraActivaId: null,
+            nextObraId: 1,
+            nextItemId: 1,
+            categorias: [
+                { id: 0, nombre: "VARIOS", nextSubId: 5 },
+                { id: 1, nombre: "ESTRUCTURAS DE TRABAJO Y PROTECCIONES", nextSubId: 6 },
+                { id: 2, nombre: "REPARACIONES Y TRATAMIENTOS", nextSubId: 5 },
+                { id: 3, nombre: "REVESTIMIENTOS Y TERMINACIONES", nextSubId: 6 },
+                { id: 4, nombre: "OTROS", nextSubId: 1 }
+            ]
+        };
+
+        // Inicializar con datos de ejemplo
+        function inicializarDatosEjemplo() {
+            // Solo agregar datos si no existen
+            if (obrasDB.obras.length === 0) {
+                // Crear obra de ejemplo
+                const obraId = crearObra("Reparaciones Ceferino", "Maria Marta", "Vicente Lopez");
+                
+                // Item 0 - VARIOS
+                agregarItem(obraId, 0, "00-01", "Flete inicial y flete final de obra - Traslado de herramientas, andamios, maderas y equipos necesarios", "unid", 2, 350000);
+                agregarItem(obraId, 0, "00-02", "Limpieza de obra diaria con carga de volquete", "DIAS", 10, 12000);
+                agregarItem(obraId, 0, "00-03", "Seguros de accidentes personales del personal", "unid", 1, 0, true);
+                agregarItem(obraId, 0, "00-04", "Calculo de materiales, pedidos y compras", "GL", 1, 120000);
+                
+                // Item 1 - ESTRUCTURAS
+                agregarItem(obraId, 1, "01-01", "Armados de estructura de andamios sobre patio y sobre techo de chapa lateras", "GL", 1, 980000);
+                
+                // Item 2 - REPARACIONES
+                agregarItem(obraId, 2, "02-01", "Retiro de zonas 'flojas' de revestimiento dañado y todo material que se desprenda", "GL", 1, 1290000);
+                
+                // Item 3 - REVESTIMIENTOS
+                agregarItem(obraId, 3, "03-01", "Rehacer revoque de viga con tratamiento hidrofugo", "GL", 1, 1470000);
+                
+                // Crear segunda obra de ejemplo
+                const obraId2 = crearObra("Remodelación Edificio Central", "Juan Pérez", "Av. Santa Fe 1234");
+                
+                agregarItem(obraId2, 0, "00-01", "Estudio de suelos y cimentación", "GL", 1, 250000);
+                agregarItem(obraId2, 1, "01-01", "Estructura metálica refuerzo", "GL", 1, 1850000);
+                
+                // Seleccionar la primera obra por defecto
+                seleccionarObra(obraId);
+                
+                actualizarSelectorObras();
+                actualizarGridObras();
+            }
+        }
+
+        // Función para crear una nueva obra
+        function crearObra(nombre, cliente, direccion, descripcion = "", presupuesto = 0) {
+            const nuevaObra = {
+                id: obrasDB.nextObraId++,
+                nombre,
+                cliente,
+                direccion,
+                descripcion,
+                presupuesto,
+                items: [],
+                gastos: [],
+                fechaCreacion: new Date().toISOString()
+            };
+            
+            obrasDB.obras.push(nuevaObra);
+            guardarEnLocalStorage();
+            
+            return nuevaObra.id;
+        }
+
+        // Función para agregar un nuevo item a una obra
+        function agregarItem(obraId, categoriaId, codigo, descripcion, unidad, cantidad, precioUnitario, bonificado = false) {
+            const obra = obrasDB.obras.find(o => o.id === obraId);
+            if (!obra) return;
+            
+            const total = bonificado ? 0 : cantidad * precioUnitario;
+            
+            obra.items.push({
+                id: obrasDB.nextItemId++,
+                categoriaId,
+                codigo,
+                descripcion,
+                unidad,
+                cantidad,
+                precioUnitario,
+                total,
+                bonificado
+            });
+            
+            guardarEnLocalStorage();
+        }
+
+        // Función para seleccionar una obra
+        function seleccionarObra(obraId) {
+            const obra = obrasDB.obras.find(o => o.id === obraId);
+            if (!obra) return;
+            
+            obrasDB.obraActivaId = obraId;
+            document.getElementById('obra-select').value = obraId;
+            
+            // Actualizar información mostrada
+            document.getElementById('info-obra').innerHTML = `
+                <p><strong>Cliente:</strong> ${obra.cliente}</p>
+                <p><strong>Dirección:</strong> ${obra.direccion}</p>
+                <p><strong>Descripción:</strong> ${obra.descripcion || "Sin descripción"}</p>
+            `;
+            
+            document.getElementById('nombre-obra-activa').textContent = obra.nombre;
+            document.getElementById('nombre-obra-gastos').textContent = obra.nombre;
+            document.getElementById('nombre-obra-item').textContent = obra.nombre;
+            
+            // Actualizar items
+            actualizarTabla();
+            calcularTotales();
+            
+            // Actualizar información de gastos
+            actualizarInfoGastos();
+        }
+
+        // Función para actualizar la tabla de items
+        function actualizarTabla() {
+            const tbody = document.getElementById('items-body');
+            tbody.innerHTML = '';
+            
+            const obra = obrasDB.obras.find(o => o.id === obrasDB.obraActivaId);
+            if (!obra || obra.items.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No hay items en esta obra</td></tr>';
+                return;
+            }
+            
+            // Agrupar items por categoría
+            const itemsPorCategoria = {};
+            obra.items.forEach(item => {
+                if (!itemsPorCategoria[item.categoriaId]) {
+                    itemsPorCategoria[item.categoriaId] = [];
+                }
+                itemsPorCategoria[item.categoriaId].push(item);
+            });
+            
+            // Renderizar cada categoría con sus items
+            Object.keys(itemsPorCategoria).sort().forEach(categoriaId => {
+                const categoria = obrasDB.categorias.find(c => c.id == categoriaId);
+                const items = itemsPorCategoria[categoriaId];
+                
+                // Calcular subtotal de la categoría
+                const subtotal = items.reduce((sum, item) => sum + item.total, 0);
+                
+                // Fila de categoría
+                const categoriaRow = document.createElement('tr');
+                categoriaRow.className = 'item-group';
+                categoriaRow.innerHTML = `
+                    <td colspan="7">${categoria.nombre}</td>
+                `;
+                tbody.appendChild(categoriaRow);
+                
+                // Items de la categoría
+                items.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${item.codigo}</td>
+                        <td>${item.descripcion}</td>
+                        <td>${item.unidad}</td>
+                        <td>${item.cantidad}</td>
+                        <td>${item.bonificado ? 'bonificado' : item.precioUnitario.toLocaleString('es-AR')}</td>
+                        <td>${item.total.toLocaleString('es-AR')}</td>
+                        <td>
+                            <button onclick="eliminarItem(${item.id})" style="padding: 4px; background: var(--accent);">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                // Fila de subtotal
+                const subtotalRow = document.createElement('tr');
+                subtotalRow.className = 'subtotal-row';
+                subtotalRow.innerHTML = `
+                    <td colspan="5" style="text-align: right;">Subtotal ${categoria.nombre}</td>
+                    <td>${subtotal.toLocaleString('es-AR')}</td>
+                    <td></td>
+                `;
+                tbody.appendChild(subtotalRow);
+            });
+        }
+
+        // Función para calcular totales
+        function calcularTotales() {
+            const obra = obrasDB.obras.find(o => o.id === obrasDB.obraActivaId);
+            if (!obra) return;
+            
+            const totalManoObra = obra.items.reduce((sum, item) => sum + item.total, 0);
+            const anticipo = totalManoObra * 0.4;
+            const saldoCobrar = totalManoObra - anticipo;
+            
+            document.getElementById('total-mano-obra').textContent = totalManoObra.toLocaleString('es-AR');
+            document.getElementById('anticipo').textContent = anticipo.toLocaleString('es-AR');
+            document.getElementById('saldo-cobrar').textContent = saldoCobrar.toLocaleString('es-AR');
+        }
+
+        // Función para actualizar información de gastos
+        function actualizarInfoGastos() {
+            const obra = obrasDB.obras.find(o => o.id === obrasDB.obraActivaId);
+            if (!obra) return;
+            
+            // En una implementación real, estos valores vendrían de la base de datos
+            document.getElementById('presupuesto-original').textContent = "4,560,000";
+            document.getElementById('gasto-anticipo').textContent = "-1,824,000";
+            document.getElementById('saldo-caja').textContent = "-140,610";
+            document.getElementById('saldo-final').textContent = "2,595,390";
+        }
+
+        // Función para eliminar un item
+        function eliminarItem(itemId) {
+            if (!confirm('¿Está seguro de que desea eliminar este ítem?')) return;
+            
+            const obra = obrasDB.obras.find(o => o.id === obrasDB.obraActivaId);
+            if (!obra) return;
+            
+            obra.items = obra.items.filter(item => item.id !== itemId);
+            guardarEnLocalStorage();
+            
+            actualizarTabla();
+            calcularTotales();
+        }
+
+        // Función para guardar en localStorage
+        function guardarEnLocalStorage() {
+            localStorage.setItem('obrasPresupuesto', JSON.stringify(obrasDB));
+        }
+
+        // Función para cargar desde localStorage
+        function cargarDesdeLocalStorage() {
+            const datosGuardados = localStorage.getItem('obrasPresupuesto');
+            if (datosGuardados) {
+                obrasDB = JSON.parse(datosGuardados);
+                return true;
+            }
+            return false;
+        }
+
+        // Función para imprimir solo el presupuesto
+        function imprimirPresupuesto() {
+            window.print();
+        }
+
+        // Función para guardar el presupuesto
+        function guardarPresupuesto() {
+            guardarEnLocalStorage();
+            alert('Presupuesto guardado correctamente');
+        }
+
+        // Función para generar el próximo código de item
+        function generarProximoCodigo(categoriaId) {
+            const categoria = obrasDB.categorias.find(c => c.id == categoriaId);
+            if (!categoria) return "00-00";
+            
+            const nextSubId = categoria.nextSubId;
+            const codigo = `${categoriaId.toString().padStart(2, '0')}-${nextSubId.toString().padStart(2, '0')}`;
+            
+            // Incrementar el contador para la próxima vez
+            categoria.nextSubId++;
+            
+            return codigo;
+        }
+
+        // Función para actualizar el selector de obras
+        function actualizarSelectorObras() {
+            const selector = document.getElementById('obra-select');
+            selector.innerHTML = '<option value="">Seleccionar obra...</option>';
+            
+            obrasDB.obras.forEach(obra => {
+                const option = document.createElement('option');
+                option.value = obra.id;
+                option.textContent = obra.nombre;
+                selector.appendChild(option);
+            });
+            
+            if (obrasDB.obraActivaId) {
+                selector.value = obrasDB.obraActivaId;
+            }
+        }
+
+        // Función para actualizar el grid de obras
+        function actualizarGridObras() {
+            const grid = document.getElementById('obras-grid');
+            grid.innerHTML = '';
+            
+            if (obrasDB.obras.length === 0) {
+                grid.innerHTML = '<p>No hay obras creadas. Use el botón "Nueva Obra" para comenzar.</p>';
+                return;
+            }
+            
+            obrasDB.obras.forEach(obra => {
+                const total = obra.items.reduce((sum, item) => sum + item.total, 0);
+                const card = document.createElement('div');
+                card.className = 'obra-card';
+                card.innerHTML = `
+                    <h3>${obra.nombre}</h3>
+                    <p><strong>Cliente:</strong> ${obra.cliente}</p>
+                    <p><strong>Dirección:</strong> ${obra.direccion}</p>
+                    <p><strong>Items:</strong> ${obra.items.length}</p>
+                    <p><strong>Presupuesto:</strong> $${total.toLocaleString('es-AR')}</p>
+                `;
+                card.addEventListener('click', () => {
+                    seleccionarObra(obra.id);
+                    switchTab(0);
+                });
+                grid.appendChild(card);
+            });
+        }
+
+        // Función para mostrar el modal de nueva obra
+        function mostrarModalNuevaObra() {
+            document.getElementById('modal-nueva-obra').style.display = 'flex';
+        }
+
+        // Función para mostrar el modal de gestión de obras
+        function mostrarModalGestionObras() {
+            const lista = document.getElementById('lista-obras');
+            lista.innerHTML = '';
+            
+            obrasDB.obras.forEach(obra => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${obra.nombre}</td>
+                    <td>${obra.cliente}</td>
+                    <td>
+                        <button onclick="seleccionarObra(${obra.id}); cerrarModal('modal-gestion-obras'); switchTab(0)" style="padding: 4px;">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button onclick="eliminarObra(${obra.id})" style="padding: 4px; background: var(--accent);">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                lista.appendChild(row);
+            });
+            
+            document.getElementById('modal-gestion-obras').style.display = 'flex';
+        }
+
+        // Función para eliminar una obra
+        function eliminarObra(obraId) {
+            if (!confirm('¿Está seguro de que desea eliminar esta obra? Esta acción no se puede deshacer.')) return;
+            
+            obrasDB.obras = obrasDB.obras.filter(o => o.id !== obraId);
+            
+            if (obrasDB.obraActivaId === obraId) {
+                obrasDB.obraActivaId = obrasDB.obras.length > 0 ? obrasDB.obras[0].id : null;
+            }
+            
+            guardarEnLocalStorage();
+            actualizarSelectorObras();
+            actualizarGridObras();
+            
+            if (obrasDB.obraActivaId) {
+                seleccionarObra(obrasDB.obraActivaId);
+            } else {
+                document.getElementById('info-obra').innerHTML = '<p>Seleccione una obra para ver los detalles</p>';
+                document.getElementById('items-body').innerHTML = '<tr><td colspan="7" style="text-align: center;">Seleccione una obra para ver los items</td></tr>';
+            }
+            
+            // Cerrar el modal si no hay obras
+            if (obrasDB.obras.length === 0) {
+                cerrarModal('modal-gestion-obras');
+            }
+        }
+
+        // Función para cerrar modales
+        function cerrarModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Función para cambiar entre pestañas
+        function switchTab(tabIndex) {
+            // Ocultar todos los contenidos de pestañas
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Desactivar todas las pestañas
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Activar la pestaña seleccionada
+            document.querySelectorAll('.tab')[tabIndex].classList.add('active');
+            
+            // Mostrar el contenido de la pestaña seleccionada
+            document.querySelectorAll('.tab-content')[tabIndex].classList.add('active');
+            
+            // Si es la pestaña de nuevo item, actualizar el código
+            if (tabIndex === 2) {
+                actualizarCodigoItem();
+            }
+        }
+
+        // Actualizar código de item cuando cambia la categoría
+        function actualizarCodigoItem() {
+            const categoriaId = document.getElementById('item-category').value;
+            document.getElementById('item-code').value = generarProximoCodigo(categoriaId);
+        }
+
+        // Calcular total cuando se ingresan cantidad y precio
+        function calcularTotal() {
+            const qty = parseFloat(document.getElementById('item-qty').value) || 0;
+            const price = parseFloat(document.getElementById('item-price').value) || 0;
+            const total = qty * price;
+            
+            document.getElementById('item-total').value = total.toLocaleString('es-AR');
+        }
+
+        // Limpiar formulario
+        function limpiarFormulario() {
+            document.getElementById('nuevo-item-form').reset();
+            actualizarCodigoItem();
+            document.getElementById('item-total').value = '';
+        }
+
+        // Manejar envío del formulario de nueva obra
+        function manejarEnvioNuevaObra(e) {
+            e.preventDefault();
+            
+            const nombre = document.getElementById('obra-nombre').value;
+            const cliente = document.getElementById('obra-cliente').value;
+            const direccion = document.getElementById('obra-direccion').value;
+            const descripcion = document.getElementById('obra-descripcion').value;
+            const presupuesto = parseFloat(document.getElementById('obra-presupuesto').value) || 0;
+            
+            const obraId = crearObra(nombre, cliente, direccion, descripcion, presupuesto);
+            seleccionarObra(obraId);
+            
+            actualizarSelectorObras();
+            actualizarGridObras();
+            
+            alert('Obra creada correctamente');
+            cerrarModal('modal-nueva-obra');
+            document.getElementById('form-nueva-obra').reset();
+        }
+
+        // Manejar envío del formulario de nuevo item
+        function manejarEnvioNuevoItem(e) {
+            e.preventDefault();
+            
+            if (!obrasDB.obraActivaId) {
+                alert('Debe seleccionar una obra primero');
+                return;
+            }
+            
+            const categoriaId = parseInt(document.getElementById('item-category').value);
+            const codigo = document.getElementById('item-code').value;
+            const descripcion = document.getElementById('item-desc').value;
+            const unidad = document.getElementById('item-unit').value;
+            const cantidad = parseFloat(document.getElementById('item-qty').value);
+            const precioUnitario = parseFloat(document.getElementById('item-price').value);
+            
+            if (!descripcion || isNaN(cantidad) || isNaN(precioUnitario)) {
+                alert('Por favor complete todos los campos obligatorios');
+                return;
+            }
+            
+            agregarItem(obrasDB.obraActivaId, categoriaId, codigo, descripcion, unidad, cantidad, precioUnitario);
+            actualizarTabla();
+            calcularTotales();
+            
+            alert('Item agregado correctamente');
+            limpiarFormulario();
+        }
+
+        // Inicializar cuando se carga la página
+        window.onload = function() {
+            // Establecer la fecha actual
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('es-ES', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            // Cargar datos
+            if (!cargarDesdeLocalStorage()) {
+                inicializarDatosEjemplo();
+            } else {
+                actualizarSelectorObras();
+                actualizarGridObras();
+                if (obrasDB.obraActivaId) {
+                    seleccionarObra(obrasDB.obraActivaId);
+                }
+            }
+            
+            // Configurar event listeners
+            document.getElementById('obra-select').addEventListener('change', function() {
+                if (this.value) {
+                    seleccionarObra(parseInt(this.value));
+                }
+            });
+            
+            document.getElementById('item-category').addEventListener('change', actualizarCodigoItem);
+            document.getElementById('item-qty').addEventListener('input', calcularTotal);
+            document.getElementById('item-price').addEventListener('input', calcularTotal);
+            document.getElementById('nuevo-item-form').addEventListener('submit', manejarEnvioNuevoItem);
+            document.getElementById('form-nueva-obra').addEventListener('submit', manejarEnvioNuevaObra);
+            
+            // Configurar evento para cerrar modales al hacer clic fuera
+            window.addEventListener('click', function(e) {
+                if (e.target.classList.contains('modal')) {
+                    e.target.style.display = 'none';
+                }
+            });
+        };
+    </script>
+</body>
+</html>
